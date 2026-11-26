@@ -1,0 +1,344 @@
+/* Cascade layer order: reset lowest, then Tailwind/Quanta base, then
+ * components and finally utilities — so Quanta's q-* utilities (e.g.
+ * q-button-*) always win over global element resets. */
+@layer reset, theme, base, components, utilities;
+
+@import "tailwindcss" source(none);
+@source "../src";
+@source "../packages/quanta/src";
+@import "@higgsfield/quanta/tailwind.css";
+
+/* New in-app Quanta-style components (moved out of the quanta package). Their
+ * CSS uses Tailwind v4 @utility/@source, so it must load through this tailwind
+ * entry. Ordering mirrors quanta's components.css (composer after button;
+ * media-card + generation-card after media). */
+@import "./components/composer/composer.css";
+@import "./components/media-card/media-card.css";
+@import "./components/generation-card/generation-card.css";
+@import "./components/setting-trigger/setting-trigger.css";
+@import "./components/prompt-box/prompt-box.css";
+@import "./components/icon-tile/icon-tile.css";
+
+@import "tw-animate-css";
+
+@custom-variant dark (&:where([data-theme="default-dark"], [data-theme="default-dark"] *));
+
+/*
+ * Quanta is the visual source of truth. This file imports Quanta's Tailwind
+ * entry once; that entry brings in primitives, semantic theme variables,
+ * typography, z-index, border-width, and q-* component utilities.
+ *
+ * Generated app layout should use normal Tailwind spacing (`p-4`, `gap-2`,
+ * `mt-6`, `h-10`) and Quanta semantic utilities for color/type
+ * (`bg-q-background-primary`, `text-q-body-md-regular`). Do not use old numeric
+ * token classes such as `px-400` / `gap-200`, and do not reach for raw
+ * q-spacing vars in app code. Quanta component internals own their q-* classes.
+ *
+ * The `--spacing: 0.25rem` restoration keeps native Tailwind layout utilities
+ * stable for generated apps and legacy scaffold components. The inline theme
+ * aliases below keep shadcn-style imports rendering while new UI migrates to
+ * Quanta components.
+ */
+@theme {
+  --spacing: 0.25rem;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+
+  --color-background: var(--hf-color-background-primary);
+  --color-foreground: var(--hf-color-text-primary);
+  --color-card: var(--hf-color-background-secondary);
+  --color-card-foreground: var(--hf-color-text-primary);
+  --color-popover: var(--hf-color-background-secondary);
+  --color-popover-foreground: var(--hf-color-text-primary);
+  --color-primary: var(--hf-color-button-brand);
+  --color-primary-foreground: var(--hf-color-button-label-brand);
+  --color-secondary: var(--hf-color-background-secondary);
+  --color-secondary-foreground: var(--hf-color-text-primary);
+  --color-muted: var(--hf-color-background-tertiary);
+  --color-muted-foreground: var(--hf-color-text-secondary);
+  --color-accent: var(--hf-color-overlay-hover);
+  --color-accent-foreground: var(--hf-color-text-primary);
+  --color-destructive: var(--hf-color-state-error-bg);
+  --color-destructive-foreground: var(--hf-color-state-error-fg);
+  --color-border: var(--hf-color-border-default);
+  --color-input: var(--hf-color-border-default);
+  --color-ring: var(--hf-color-border-focus);
+  --color-ring-offset-background: var(--hf-color-background-primary);
+
+  --color-chart-1: var(--hf-color-lime-500);
+  --color-chart-2: var(--hf-color-pink-500);
+  --color-chart-3: var(--hf-color-blue-500);
+  --color-chart-4: var(--hf-color-yellow-500);
+  --color-chart-5: var(--hf-color-purple-500);
+
+  --color-sidebar: var(--hf-color-background-secondary);
+  --color-sidebar-foreground: var(--hf-color-text-primary);
+  --color-sidebar-primary: var(--hf-color-button-brand);
+  --color-sidebar-primary-foreground: var(--hf-color-button-label-brand);
+  --color-sidebar-accent: var(--hf-color-overlay-hover);
+  --color-sidebar-accent-foreground: var(--hf-color-text-primary);
+  --color-sidebar-border: var(--hf-color-border-default);
+  --color-sidebar-ring: var(--hf-color-border-focus);
+}
+
+:root {
+  --radius: 0.625rem;
+}
+
+@layer base {
+  html {
+    background-color: var(--hf-color-background-primary);
+    color: var(--hf-color-text-primary);
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--hf-color-background-primary);
+    color: var(--hf-color-text-primary);
+    font-family: var(--hf-type-family-secondary);
+  }
+
+  * {
+    border-color: var(--hf-color-border-default);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * Site layer: 캠퍼스 무장애 지도 (independent brand, see design-brief.md)
+ * ------------------------------------------------------------------------- */
+@theme {
+  --color-concrete: #eef0f2;
+  --color-paper: #ffffff;
+  --color-ink: #15202b;
+  --color-slate: #4a5561;
+  --color-tactile: #f5c400;
+  --color-line: #c9ced4;
+  --font-sans: "IBM Plex Sans KR", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+html {
+  background-color: #eef0f2;
+  color: #15202b;
+  color-scheme: light;
+  font-size: 106.25%;
+  scroll-behavior: smooth;
+}
+body {
+  min-height: 100dvh;
+  background-color: #eef0f2;
+  color: #15202b;
+  font-family: var(--font-sans);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-font-smoothing: antialiased;
+}
+* {
+  border-color: #c9ced4;
+}
+:focus-visible {
+  outline: 3px solid #15202b;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 6px #f5c400;
+}
+main:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 0.75rem;
+  z-index: 60;
+  transform: translateY(-160%);
+  background: #15202b;
+  color: #fff;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+}
+.skip-link:focus {
+  transform: none;
+}
+.map-nav {
+  display: inline-block;
+  padding: 0.5rem 0.7rem;
+  color: #4a5561;
+  border-bottom: 3px solid transparent;
+}
+.map-nav:hover {
+  color: #15202b;
+  border-bottom-color: #f5c400;
+}
+
+.sample-tag {
+  display: inline-block;
+  background: #f5c400;
+  color: #15202b;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 2px;
+}
+
+/* LensChip: segmented control */
+.lens-chips {
+  /* 버튼이 한 줄에 안 들어가면 줄을 바꿔 배치 (글자가 옆 버튼과 겹치지 않게) */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  border: 2px solid #15202b;
+  background: #c9ced4;
+}
+.lens-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  white-space: nowrap;
+  padding: 0.6rem 0.9rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: #15202b;
+  flex: 1 0 auto;
+  justify-content: center;
+  background: #fff;
+  transition: background-color 0.2s;
+}
+.lens-chip:last-child {
+  border-right: 0;
+}
+.lens-chip:hover {
+  background: #eef0f2;
+}
+.lens-chip[aria-checked="true"] {
+  background: #f5c400;
+  box-shadow: inset 0 -3px 0 #15202b;
+}
+
+/* Map */
+.map-building {
+  cursor: pointer;
+}
+.map-shape {
+  transition: fill 0.45s ease, stroke-width 0.2s ease;
+}
+.map-building:hover .map-shape {
+  stroke-width: 6px;
+}
+.map-building:focus {
+  outline: none;
+}
+.map-building:focus-visible .map-shape {
+  stroke: #f5c400;
+  stroke-width: 10px;
+}
+.map-num {
+  font-family: var(--font-mono);
+  font-size: 18px;
+  font-weight: 500;
+  fill: #15202b;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 1024px) {
+  .panel {
+    position: sticky;
+    top: 80px;
+    max-height: calc(100dvh - 96px);
+  }
+  .panel-scroll {
+    overflow-y: auto;
+  }
+}
+
+/* IndexLink: ink square with arrow */
+.index-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 600;
+  color: #15202b;
+  align-self: flex-start;
+}
+.index-link__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: #15202b;
+  color: #f5c400;
+  transition: transform 0.2s;
+}
+.index-link:hover .index-link__box {
+  transform: translateY(3px);
+}
+
+/* BuildingRow: yellow bar on hover/selected */
+.building-row {
+  box-shadow: inset 0 0 0 transparent;
+  transition: box-shadow 0.2s, background-color 0.2s;
+}
+.building-row:hover,
+.building-row.is-selected {
+  box-shadow: inset 6px 0 0 #f5c400;
+  background: #fbfbfc;
+}
+.building-row td:first-child {
+  padding-left: 1rem;
+}
+.building-row__btn {
+  text-align: left;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #c9ced4;
+  text-underline-offset: 4px;
+}
+.building-row__btn:hover {
+  text-decoration-color: #15202b;
+}
+
+/* MakerLink: highlighter sweep */
+.maker-link {
+  font-weight: 600;
+  color: #fff;
+  background-image: linear-gradient(#f5c400, #f5c400);
+  background-size: 100% 3px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  padding: 0 0.15rem 3px;
+  transition: background-size 0.3s, color 0.3s;
+}
+.maker-link:hover,
+.maker-link:focus-visible {
+  background-size: 100% 100%;
+  color: #15202b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .map-shape,
+  .lens-chip,
+  .index-link__box,
+  .building-row,
+  .maker-link {
+    transition: none !important;
+  }
+  .index-link:hover .index-link__box {
+    transform: none;
+  }
+}
